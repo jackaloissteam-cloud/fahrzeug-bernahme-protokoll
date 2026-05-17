@@ -448,11 +448,16 @@ export function ProtocolForm({ protocolId, ersteller, onBack, onSaved }) {
                                 />
                                 <button
                                     type="button"
-                                    onClick={() => handlePhotoDelete(fname)}
-                                    className="absolute top-1 right-1 w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center shadow-sm opacity-90"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handlePhotoDelete(fname);
+                                    }}
+                                    className="absolute top-1 right-1 z-10 w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md"
                                     data-testid={`btn-delete-photo-${idx}`}
+                                    aria-label="Foto löschen"
                                 >
-                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <Trash2 className="w-4 h-4" />
                                 </button>
                             </div>
                         ))}
