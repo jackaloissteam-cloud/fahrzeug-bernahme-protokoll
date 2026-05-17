@@ -1,0 +1,139 @@
+{
+  "theme": {
+    "mode": "light",
+    "archetype": "4 (Swiss & High-Contrast)",
+    "description": "A highly functional, mobile-first design optimized for iPhone Safari. Emphasizes clarity, authority, and legibility for field workers performing vehicle handovers. Relies on monochrome structural elements with high-contrast active states."
+  },
+  "colors": {
+    "background": {
+      "default": "#FFFFFF",
+      "muted": "#F4F4F5",
+      "surface": "#FFFFFF",
+      "dark": "#09090B"
+    },
+    "primary": {
+      "default": "#0055FF",
+      "hover": "#0044CC",
+      "foreground": "#FFFFFF",
+      "description": "Signal Blue for primary actions and progress indication."
+    },
+    "secondary": {
+      "default": "#E4E4E7",
+      "hover": "#D4D4D8",
+      "foreground": "#09090B"
+    },
+    "accent": {
+      "danger": "#EF4444",
+      "danger_hover": "#DC2626",
+      "success": "#10B981",
+      "warning": "#F59E0B"
+    },
+    "text": {
+      "primary": "#09090B",
+      "secondary": "#52525B",
+      "muted": "#A1A1AA",
+      "inverse": "#FFFFFF"
+    },
+    "border": {
+      "default": "#E4E4E7",
+      "active": "#0055FF"
+    }
+  },
+  "typography": {
+    "font_families": {
+      "heading": "Work Sans, sans-serif",
+      "body": "IBM Plex Sans, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scales": {
+      "h1": "text-3xl sm:text-4xl tracking-tight font-bold",
+      "h2": "text-2xl sm:text-3xl tracking-tight font-semibold",
+      "h3": "text-xl sm:text-2xl tracking-tight font-medium",
+      "h4": "text-lg font-medium",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm leading-snug text-zinc-500",
+      "tiny_label": "text-xs uppercase tracking-[0.2em] font-semibold text-zinc-500"
+    },
+    "rules": [
+      "Headings must use tight tracking.",
+      "Labels over inputs must use tiny_label scale.",
+      "Data values in summary views should use a slightly heavier weight than labels."
+    ]
+  },
+  "spacing": {
+    "container": "p-4 md:p-6 lg:p-8",
+    "section_gap": "gap-8 md:gap-12",
+    "element_gap": "gap-4",
+    "form_group": "space-y-6",
+    "touch_targets": "min-h-[44px] min-w-[44px]",
+    "rules": [
+      "Ensure all interactive elements on mobile have a minimum height of 44px.",
+      "Use ample padding in containers with borders (e.g., p-6)."
+    ]
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-blue-600 text-white rounded-md h-12 px-6 font-medium active:scale-95 transition-transform",
+      "secondary": "bg-zinc-100 text-zinc-900 border border-zinc-200 rounded-md h-12 px-6 font-medium",
+      "ghost": "text-zinc-600 hover:bg-zinc-100 rounded-md h-12 px-6 font-medium"
+    },
+    "inputs": {
+      "default": "h-12 border-zinc-300 rounded-md focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 text-base"
+    },
+    "cards": {
+      "default": "bg-white border border-zinc-200 rounded-lg p-4 shadow-sm",
+      "glass": "bg-white/90 backdrop-blur-xl border border-white/20 shadow-sm"
+    },
+    "accordion": {
+      "description": "Use Shadcn Accordion for dividing the 60 form fields into logical steps: Vertragsdaten, Fahrzeugdaten, Reifenzustand, Innenraum, Zubehör, Fotos, Abschluss.",
+      "styling": "border border-zinc-200 rounded-lg bg-white overflow-hidden"
+    },
+    "signature_pad": {
+      "description": "Touch-friendly rectangular area with a light grey background and clear border, prominent 'Clear' button.",
+      "styling": "w-full h-48 bg-zinc-50 border-2 border-dashed border-zinc-300 rounded-lg touch-none"
+    },
+    "photo_upload": {
+      "description": "Grid of square thumbnails with an 'Add Photo' button. Max 20 photos.",
+      "styling": "grid grid-cols-3 gap-2"
+    }
+  },
+  "layouts": {
+    "app_shell": "flex flex-col min-h-screen bg-zinc-50",
+    "header": "sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-zinc-200 h-16 flex items-center px-4 justify-between",
+    "bottom_nav": "fixed bottom-0 w-full bg-white border-t border-zinc-200 pb-safe pt-2 px-4 flex justify-around",
+    "main_content": "flex-1 w-full max-w-2xl mx-auto p-4 pb-24",
+    "form_grid": "grid grid-cols-1 md:grid-cols-2 gap-4"
+  },
+  "motion": {
+    "page_transition": "animate-in fade-in slide-in-from-bottom-4 duration-300",
+    "accordion": "transition-all duration-200 ease-out",
+    "button_press": "active:scale-[0.98] transition-transform"
+  },
+  "icons": {
+    "library": "lucide-react",
+    "usage": "Use crisp, uncluttered icons. Stroke width 2px."
+  },
+  "media": {
+    "images": [
+      {
+        "category": "empty_state",
+        "url": "https://images.unsplash.com/photo-1775687902965-5245037e22c8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBjYXIlMjBpbnRlcmlvciUyMG1pbmltYWxpc3R8ZW58MHx8fHwxNzc5MDI4MDA2fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Modern car interior. Use as a header graphic for the protocol list or empty state background, with a heavy white overlay (bg-white/80)."
+      }
+    ]
+  },
+  "testing": {
+    "rules": [
+      "All inputs, buttons, and accordion triggers MUST have data-testid attributes.",
+      "Use role-based naming (e.g., data-testid='input-kennzeichen', data-testid='btn-save-protocol')."
+    ]
+  },
+  "custom_instructions": {
+    "architecture": "Divide the protocol form into 7 logical sections using Shadcn Accordion or Tabs. Do not show 60 fields at once.",
+    "interior_condition": "For the 'Innenraum' section, use a custom grid or repeated row component for each area with B/V/R (Beschädigt/Verschmutzt/Riss) checkboxes or toggle buttons.",
+    "camera_integration": "Ensure photo upload uses `<input type='file' accept='image/*' capture='environment' />` to directly trigger the iPhone camera.",
+    "offline_support": "Main agent should implement localForage or localStorage to auto-save form state so data isn't lost if Safari closes.",
+    "pdf_export": "Provide a clean, print-friendly summary view that can be passed to a PDF generation library (like jspdf or react-to-pdf).",
+    "typography_install": "Main agent must import Work Sans and IBM Plex Sans from Google Fonts."
+  }
+}
