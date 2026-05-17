@@ -1,0 +1,41 @@
+{
+  "summary": "Backend-only testing for Fahrzeug-Übernahme-Protokoll (Autolog-Pro-2 port). Created /app/backend/tests/test_protocols.py with 19 pytest cases covering: health, full CRUD, list summary fields, photo upload+resize+serve+delete, max-20 photo enforcement, PDF generation, 404 handling across endpoints, and DB _id leakage check. All 19 tests passed against the public REACT_APP_BACKEND_URL.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/protocols (and PUT)", "issue": "Returns 200 instead of 201 for creation. Functional but not strict REST."},
+      {"endpoint": "PUT /api/protocols/{id}", "issue": "Pydantic Protocol model fields are all optional with defaults, so an empty PUT body silently resets every field to defaults. Frontend must always send a full Protocol payload; otherwise data is lost. Consider partial-update (PATCH) or required fields."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_protocols.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Consider PATCH semantics for /api/protocols/{id} so partial updates don't blank fields.",
+    "(Optional) Return 201 for POST /api/protocols for REST correctness."
+  ],
+  "critical_code_review_comments": [
+    "server.py is ~370 lines — acceptable, but Protocol model is large; could split into models.py.",
+    "PUT replaces all fields from request body due to model defaults. Frontend should send the full doc back on save. Documented above.",
+    "Upload directory is on local container disk (/app/backend/uploads). Kubernetes restarts will wipe photos. Consider object storage for production.",
+    "MAX_IMG_WIDTH=1600 resize works; verified end-to-end (2400px -> ≤1600px JPEG returned).",
+    "_id is correctly excluded everywhere (find_one with projection {_id:0}, model_dump used on insert). No leakage detected in any tested response.",
+    "PDF endpoint streams correctly with %PDF header and proper Content-Type."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_protocols.py (new)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "n/a (skipped per request)"},
+  "test_credentials": "none (no auth)",
+  "seed_data_creation": "Tests create their own TEST_-prefixed protocols and clean up via teardown fixture and explicit DELETEs.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend is solid. Use /app/backend/tests/test_protocols.py for regression. Frontend (React PWA) was not tested in this iteration. Note PUT replaces all fields — verify frontend sends full Protocol object on save.",
+  "rca of the issue": "n/a — no failures."
+}

@@ -1,54 +1,75 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { useEffect, useState } from "react";
+import { Toaster } from "sonner";
+import { ProtocolForm } from "./components/ProtocolForm";
+import { ProtocolList } from "./components/ProtocolList";
+import { UserPrompt } from "./components/UserPrompt";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+const USER_KEY = "ersteller-name";
 
 function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
+    const [ersteller, setErsteller] = useState(() => {
+        try { return localStorage.getItem(USER_KEY) || ""; } catch { return ""; }
+    });
+    // view = "list" | "form"
+    const [view, setView] = useState("list");
+    const [editingId, setEditingId] = useState(null);
+
+    useEffect(() => {
+        document.title = "Rücknahme-Protokoll · Fahrzeug-Übernahme";
+    }, []);
+
+    const handleUserSubmit = (name) => {
+        try { localStorage.setItem(USER_KEY, name); } catch (e) { /* ignore */ }
+        setErsteller(name);
+    };
+
+    const handleChangeUser = () => {
+        try { localStorage.removeItem(USER_KEY); } catch (e) { /* ignore */ }
+        setErsteller("");
+    };
+
+    if (!ersteller) {
+        return (
+            <>
+                <UserPrompt onSubmit={handleUserSubmit} />
+                <Toaster position="top-center" richColors />
+            </>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-zinc-50">
+            {view === "list" && (
+                <ProtocolList
+                    ersteller={ersteller}
+                    onChangeUser={handleChangeUser}
+                    onNewProtocol={() => {
+                        setEditingId(null);
+                        setView("form");
+                    }}
+                    onOpenProtocol={(id) => {
+                        setEditingId(id);
+                        setView("form");
+                    }}
+                />
+            )}
+            {view === "form" && (
+                <ProtocolForm
+                    key={editingId || "new"}
+                    protocolId={editingId}
+                    ersteller={ersteller}
+                    onBack={() => {
+                        setEditingId(null);
+                        setView("list");
+                    }}
+                    onSaved={() => {
+                        // stay on form so user can continue editing
+                    }}
+                />
+            )}
+            <Toaster position="top-center" richColors />
+        </div>
+    );
 }
 
 export default App;
