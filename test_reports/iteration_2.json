@@ -1,0 +1,54 @@
+{
+  "summary": "Frontend e2e tested on iPhone viewport (390x844). 17 of 22 flows passed: UserPrompt, name persistence, top-bar user, change-user logout, New Protocol form, accordion default state (section 1 open, others closed), kennzeichen auto-uppercase, all required field fills, section toggles, JaNein, tankfuellung 'voll' blue selection, BVR vordersitze, signature canvas draw, Save → 'Aktualisieren', PDF button visible after save, section 8 counter '0/20', actual photo upload (file input), manifest.json reachable with German 'Rücknahme-Protokoll', no horizontal overflow at 390px, change-user re-shows prompt. 2 real bugs found.",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ProtocolList",
+        "issue": "Hydration / nesting error in console: '<button> cannot be a descendant of <button>'. The list-item is a <button data-testid=protocol-item-N> that wraps the delete <button data-testid=btn-delete-N>. Invalid HTML, React warns, screen readers/iOS Safari may double-fire. Fix: change the outer <button> to a <div role=button> + onClick/keydown, OR move the delete button out of the item button (sibling instead of child).",
+        "selector": "[data-testid='protocol-item-0'] > [data-testid='btn-delete-0']",
+        "priority": "HIGH"
+      },
+      {
+        "component": "ProtocolForm header back arrow (btn-back) after Save",
+        "issue": "After clicking 'Speichern' on a new protocol the success Sonner toast renders at position='top-center' which visually/interaction-wise overlaps the sticky header. Subsequent clicks on [data-testid=btn-back] do NOT trigger navigation back to the list (verified twice: page stayed on form, [data-testid=protocol-list] never appeared within 5s; section 8 of the form was still interactable after the back click). Reproduce: open new protocol → fill section 1 → Speichern → wait ~1s while toast is visible → click back arrow. Likely cause: Toaster overlay intercepting pointer events on the top bar, OR the click is going to the toast. Fix options: (a) move Toaster to position='bottom-center' on mobile, (b) add pointer-events:none to the toast container (sonner: toastOptions={{ classNames }}), (c) increase z-index of header above 9999, (d) dismiss toast on click outside.",
+        "selector": "[data-testid='btn-back']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "ProtocolList rows",
+        "issues": ["Delete trash icon and ChevronRight share the same outer clickable area – on mobile easy to mis-tap delete vs open. Combined with the nested <button> issue above, recommend redesigning the row."]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_protocols.py",
+    "/app/test_reports/pytest/pytest_results.xml",
+    "/app/test_reports/final_state.png"
+  ],
+  "action_items": [
+    "Fix nested-button hydration error in ProtocolList (move delete button out of the item button or change wrapper to div role=button).",
+    "Fix btn-back not navigating after save — most likely caused by Sonner Toaster overlapping the sticky header. Move Toaster to bottom-center on mobile or add pointer-events:none to it.",
+    "(Optional) After successful save, auto-dismiss the toast quickly or shift it under the header."
+  ],
+  "critical_code_review_comments": [
+    "ProtocolList row uses <button> wrapping another <button> — invalid HTML and confirmed React warning at runtime.",
+    "Toaster is rendered position='top-center' in App.js while header is sticky top — known z-index/overlay conflict on mobile. Consider mobile-specific bottom-center.",
+    "ProtocolForm.jsx is ~580 lines; consider splitting per section for maintainability.",
+    "Photo upload auto-save flow works correctly (creates protocol first, then uploads). 0/20 counter renders correctly.",
+    "Signature drawing via mouse/touch works on canvas. Good.",
+    "Kennzeichen and VIN auto-uppercase logic in onChange is correct.",
+    "data-testid coverage is excellent across UserPrompt, ProtocolList, ProtocolForm, FormPrimitives — testing was smooth."
+  ],
+  "updated_files": [],
+  "success_rate": { "backend": "100% (prev iter)", "frontend": "77% (17/22 flows; 2 distinct bugs, the others were cascade failures of the back-nav bug)" },
+  "test_credentials": "none (no auth)",
+  "seed_data_creation": "Test created and successfully saved one TEST_Firma protocol; could not auto-clean from UI because back navigation failed. Main agent should manually purge TEST_-prefixed protocols if needed (DELETE /api/protocols/{id}).",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Two bugs blocking flows: (1) nested <button> in protocol-list rows → hydration warning, (2) Sonner toast overlapping header after Save prevents btn-back click from working — search/delete/edit-existing flows could not be verified end-to-end because of bug #2. Once bug #2 is fixed re-test: back→list, search filter, re-open protocol prefill, and delete-with-confirm from list. iPhone viewport 390x844. URL from REACT_APP_BACKEND_URL.",
+  "rca of the issue": "Bug 2 reproduced consistently: clicking [data-testid=btn-save-protocol] for a new protocol → toast appears at top-center (Sonner default) → immediate click on [data-testid=btn-back] does not change view. Form state (section 8 visible, photo input accessible) confirms we never left the form. Mitigation: change Toaster to position='bottom-center' OR add pointer-events: none / lower z-index on the toast wrapper. Bug 1: invalid HTML; trivial to fix by restructuring ProtocolList row JSX."
+}
