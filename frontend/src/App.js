@@ -32,11 +32,10 @@ function App() {
         return (
             <>
                 <UserPrompt onSubmit={handleUserSubmit} />
-                <Toaster position="top-center" richColors />
+                <Toaster position="bottom-center" richColors offset={90} />
             </>
         );
     }
-
     return (
         <div className="min-h-screen bg-zinc-50">
             {view === "list" && (
@@ -67,7 +66,7 @@ function App() {
                     }}
                 />
             )}
-            <Toaster position="top-center" richColors />
+            <Toaster position="bottom-center" richColors offset={90} />
         </div>
     );
 }

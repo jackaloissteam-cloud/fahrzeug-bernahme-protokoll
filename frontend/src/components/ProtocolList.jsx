@@ -132,11 +132,18 @@ export function ProtocolList({ ersteller, onNewProtocol, onOpenProtocol, onChang
                 {!loading && filtered.length > 0 && (
                     <div className="space-y-2">
                         {filtered.map((p, idx) => (
-                            <button
+                            <div
                                 key={p.id}
-                                type="button"
+                                role="button"
+                                tabIndex={0}
                                 onClick={() => onOpenProtocol(p.id)}
-                                className="group w-full flex items-center gap-3 p-4 bg-white border border-zinc-200 rounded-lg hover:border-blue-600 hover:shadow-sm active:scale-[0.997] text-left transition-all"
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        onOpenProtocol(p.id);
+                                    }
+                                }}
+                                className="group w-full flex items-center gap-3 p-4 bg-white border border-zinc-200 rounded-lg hover:border-blue-600 hover:shadow-sm active:scale-[0.997] text-left transition-all cursor-pointer"
                                 data-testid={`protocol-item-${idx}`}
                             >
                                 <div className="w-10 h-10 rounded-md bg-blue-50 flex items-center justify-center flex-shrink-0">
@@ -180,11 +187,12 @@ export function ProtocolList({ ersteller, onNewProtocol, onOpenProtocol, onChang
                                     className="h-9 w-9 rounded-md text-zinc-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center flex-shrink-0"
                                     data-testid={`btn-delete-${idx}`}
                                     title="Löschen"
+                                    aria-label="Protokoll löschen"
                                 >
                                     <Trash2 className="w-4 h-4" />
                                 </button>
                                 <ChevronRight className="w-4 h-4 text-zinc-400 flex-shrink-0" />
-                            </button>
+                            </div>
                         ))}
                     </div>
                 )}

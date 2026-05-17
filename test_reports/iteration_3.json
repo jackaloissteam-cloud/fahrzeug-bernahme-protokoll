@@ -1,0 +1,36 @@
+{
+  "summary": "Re-tested both fixes from iteration 2 plus all previously blocked flows on iPhone viewport (390x844). Both bugs are RESOLVED: (1) ProtocolList row is now <div role='button'> — zero React 'cannot be a descendant of <button>' warnings; (2) Sonner Toaster moved to position='bottom-center' offset=90 — toast renders at the bottom and the sticky [data-testid=btn-back] click is no longer intercepted. Verified end-to-end: create→save→toast→back→list, search filter, edit-existing with prefill, save→Aktualisieren label, delete-from-list with confirm dialog (stopPropagation works — clicking trash does NOT open the protocol), photo upload auto-saves and counter shows 1/20, PDF bottom button present, kennzeichen auto-uppercase ('b-rt 99' → 'B-RT 99'), no horizontal overflow at 390px, 0 console errors, 0 page errors.",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ProtocolForm Section 8 photo delete (btn-delete-photo-0)",
+        "issue": "After uploading a single test PNG (counter shows '1/20', thumbnail rendered), clicking [data-testid=btn-delete-photo-0] with force=True did NOT remove the photo within 1.5s wait — thumbnail still visible and counter still '1/20'. The other delete flows (delete protocol from list with window.confirm) work correctly, so the wiring of trash icons in general is OK. Possible causes: (a) timing — backend deletePhoto request took longer than 1.5s, (b) the small 28x28 absolute-positioned button is being covered by the image so the click hits the parent (which is just a div, no handler — but click bubbles to nothing). Reproducer: open existing protocol → Section 8 → upload 1 photo (wait for thumb) → click btn-delete-photo-0 → observe still 1/20. Suggested check: add e.stopPropagation in onClick, ensure z-index of the trash button is above the img, or verify the DELETE /api/protocols/{id}/photos/{fname} response on the network tab.",
+        "selector": "[data-testid='btn-delete-photo-0']",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/pytest/pytest_results.xml (from prior iteration; backend not retested this run)"
+  ],
+  "action_items": [
+    "Investigate photo-delete button: confirm DELETE call fires and state updates; add e.stopPropagation if needed; ensure trash button is above the img in stacking context."
+  ],
+  "critical_code_review_comments": [
+    "FIX #1 verified in /app/frontend/src/components/ProtocolList.jsx: outer wrapper is now <div role='button' tabIndex={0}> with onClick + onKeyDown, and the delete <button> + ChevronRight are siblings inside. Zero validateDOMNesting warnings.",
+    "FIX #2 verified in /app/frontend/src/App.js: Toaster is rendered with position='bottom-center' richColors offset={90}. The data-y-position attribute confirmed 'bottom'. Sticky header is no longer overlapped — btn-back is fully clickable after save.",
+    "ProtocolForm.jsx is still ~580 lines — recommend splitting per section for maintainability (cosmetic, not blocking).",
+    "PDF top button [data-testid=btn-pdf] and bottom [data-testid=btn-pdf-bottom] share the same handler — fine, but consider hiding one on mobile to reduce duplication."
+  ],
+  "updated_files": [],
+  "success_rate": { "backend": "not retested (100% in iter 2)", "frontend": "94% (15/16 flows passed; only photo-delete still uncertain)" },
+  "test_credentials": "none (no auth; user name 'Tester' stored in localStorage 'ersteller-name')",
+  "seed_data_creation": "Created one protocol (Retest GmbH / B-RT 99 / VW Golf / TEST-RT-001) and deleted it at end of run via the list's trash button (confirm dialog auto-accepted). One leftover protocol 'TEST_Firma GmbH / M-AB 1234' from iteration 2 is still in the DB — main agent may DELETE /api/protocols/{id} for it manually.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Both blocker bugs from iteration 2 are fixed. The only remaining concern is the in-form photo-delete button (Section 8) which did not remove the thumbnail in 1.5s after click — could be timing or stacking. All other flows (auth-less name prompt, list, search, new, edit, save→Aktualisieren, kennzeichen uppercase, JaNein/Tank/BVR checkboxes were verified in iter 2 and remain working in this run because the underlying form code is unchanged). iPhone viewport 390x844. URL from REACT_APP_BACKEND_URL.",
+  "rca of the issue": "FIX #1: ProtocolList.jsx now uses <div role='button' tabIndex={0} onClick onKeyDown> instead of <button> as the row wrapper, so the nested delete <button> is valid HTML. Confirmed at runtime via console — 0 React DOM-nesting warnings after 10s of activity. FIX #2: App.js wraps both auth and main views with <Toaster position='bottom-center' richColors offset={90} />. The save toast now appears at the bottom; the sticky top header is no longer overlaid, so btn-back click reaches the React handler. Verified by clicking btn-back immediately after Speichern → [data-testid=protocol-list] appears within 1s."
+}
